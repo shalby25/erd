@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Target Academy | System Database Design</title>
+    <style>
+        :root {
+            --primary-color: #1a237e; /* Navy Blue */
+            --secondary-color: #d50000; /* Red */
+            --bg-color: #f8f9fa;
+            --text-color: #333;
+            --white: #ffffff;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+        }
+
+        /* Header Design */
+        header {
+            background: linear-gradient(135deg, var(--primary-color), #283593);
+            color: var(--white);
+            padding: 2rem 0;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 2.5rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        header p {
+            margin-top: 0.5rem;
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        /* Card Styling */
+        .card {
+            background: var(--white);
+            border-radius: 12px;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.05);
+            padding: 30px;
+            margin-bottom: 40px;
+        }
+
+        .card-title {
+            border-left: 5px solid var(--secondary-color);
+            padding-left: 15px;
+            color: var(--primary-color);
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+        }
+
+        /* Mermaid Diagram Container */
+        .mermaid-container {
+            display: flex;
+            justify-content: center;
+            overflow-x: auto;
+            padding: 20px 0;
+        }
+
+        /* Data Dictionary Table Styling */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            background: var(--white);
+        }
+
+        th {
+            background-color: var(--primary-color);
+            color: var(--white);
+            text-align: left;
+            padding: 12px 15px;
+            font-weight: 600;
+        }
+
+        td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+
+        tr:hover {
+            background-color: #e8eaf6;
+        }
+
+        .tag {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            font-weight: bold;
+        }
+        .tag-pk { background-color: #e3f2fd; color: #1565c0; }
+        .tag-fk { background-color: #ffebee; color: #c62828; }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+            font-size: 0.9rem;
+            margin-top: 40px;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>TARGET SPORTS ACADEMY</h1>
+        <p>Database System Architecture & Design</p>
+    </header>
+
+    <div class="container">
+        
+        <div class="card">
+            <h2 class="card-title">Entity Relationship Diagram (ERD)</h2>
+            <p>This diagram visualizes the logical structure of the academy's database using Crow's Foot notation.</p>
+            <div class="mermaid-container">
+                <div class="mermaid">
+                    erDiagram
+                        %% THEME CONFIG
+                        %% Customizing colors to match Academy Blue/Red theme
+                        
+                        USER {
+                            int UserID PK
+                            string Email
+                            string Password
+                            string Role 
+                        }
+
+                        PLAYER {
+                            int PlayerID PK
+                            int TeamID FK
+                            string Name
+                            string AgeGroup "Flowers, Buds"
+                            date JoinDate
+                        }
+
+                        COACH {
+                            int CoachID PK
+                            string Specialization
+                            int YearsExperience
+                        }
+
+                        TEAM {
+                            int TeamID PK
+                            int CoachID FK
+                            string TeamName
+                        }
+
+                        ATTENDANCE {
+                            int AttendanceID PK
+                            int PlayerID FK
+                            boolean IsPresent
+                            string QRCode
+                        }
+
+                        EVALUATION {
+                            int EvalID PK
+                            int PlayerID FK
+                            int ShootingScore
+                            int PassingScore
+                            string Notes
+                        }
+
+                        SUBSCRIPTION {
+                            int SubID PK
+                            int PlayerID FK
+                            float Amount
+                            string Status
+                        }
+
+                        EVENT {
+                            int EventID PK
+                            string Name
+                            date Date
+                        }
+
+                        %% RELATIONSHIPS
+                        USER ||--o| PLAYER : "account"
+                        USER ||--o| COACH : "account"
+                        COACH ||--o{ TEAM : "manages"
+                        TEAM ||--o{ PLAYER : "includes"
+                        PLAYER ||--o{ ATTENDANCE : "records"
+                        PLAYER ||--o{ EVALUATION : "receives"
+                        COACH ||--o{ EVALUATION : "writes"
+                        PLAYER ||--o{ SUBSCRIPTION : "pays"
+                        
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2 class="card-title">Data Dictionary</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Entity Name</th>
+                        <th>Description & Key Attributes</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>USER</strong></td>
+                        <td>Central authentication table. Contains <span class="tag tag-pk">UserID</span>, Email, Password, and Role (Admin, Coach, Parent).</td>
+                    </tr>
+                    <tr>
+                        <td><strong>PLAYER</strong></td>
+                        <td>Stores athlete profiles. Linked to <span class="tag tag-fk">TeamID</span>. Includes Age Group (Flowers, Buds, Juniors) and Join Date.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>COACH</strong></td>
+                        <td>Staff details including Specialization and Experience. Linked to a User account.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>TEAM</strong></td>
+                        <td>Groups players by age/skill. Managed by a specific <span class="tag tag-fk">CoachID</span>.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>ATTENDANCE</strong></td>
+                        <td>Tracks daily presence. Uses QR Code data and links to <span class="tag tag-fk">PlayerID</span>.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>EVALUATION</strong></td>
+                        <td>Performance metrics (Shooting, Passing, Speed) recorded by coaches for specific players.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>SUBSCRIPTION</strong></td>
+                        <td>Financial tracking for player memberships, status (Active/Expired), and Amount paid.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+
+    <footer>
+        &copy; 2025 Target Sports Academy Project Documentation
+    </footer>
+
+    <script type="module">
+        import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs';
+        mermaid.initialize({ 
+            startOnLoad: true,
+            theme: 'base',
+            themeVariables: {
+                primaryColor: '#e3f2fd',
+                edgeLabelBackground: '#ffffff',
+                tertiaryColor: '#fff',
+                lineColor: '#1a237e'
+            }
+        });
+    </script>
+</body>
+</html>
